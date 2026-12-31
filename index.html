@@ -353,5 +353,153 @@ show();
   setTimeout(()=>{updProg();tintCards();initDayExtras();initChampShare();},150);
 })();
 </script>
+  <script>
+(function(){
+  const M_KEY='arth_mistakes_v1';
+  const Q_KEY='arth_mcq_draft_v1';
+  const SUBS=['Mathematics','Physics','Chemistry','Biology','Social Science','English'];
+
+  // Helper: current student enrollment ID
+  const getEnr=()=> (window.S && S.cur && S.cur.enrollment) ? S.cur.enrollment : null;
+
+  // 1. "My Mistakes" Bank Button + Popup Modal
+  function initMistakeBank(){
+    const prog=$('arthProgWrap');
+    if(!prog || $('arthMBBtn')) return;
+    const row=document.createElement('div');
+    row.className='flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-zinc-800';
+    row.innerHTML=`
+      <span id="arthWeakSub" class="text-[11px] font-semibold text-amber-300"></span>
+      <span id="arthStreakTag" class="text-[11px] font-bold text-orange-400"></span>
+      <button type="button" id="arthMBBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold">📓 My Mistakes</button>`;
+    prog.appendChild(row);
+
+    if(!$('arthMBModal')){
+      const m=document.createElement('div');
+      m.id='arthMBModal';
+      m.className='hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4';
+      m.innerHTML=`
+        <div class="w-full max-w-md max-h-[80vh] overflow-y-auto rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-sm">📓 My Mistake Bank</h3>
+            <button type="button" id="arthMBClose" class="px-2 py-1 rounded bg-zinc-800 text-zinc-200 text-xs">Close</button>
+          </div>
+          <div id="arthMBList" class="space-y-2 text-xs text-zinc-200"></div>
+        </div>`;
+      document.body.appendChild(m);
+      $('arthMBClose').onclick=()=>m.classList.add('hidden');
+      m.onclick=(e)=>{if(e.target===m)m.classList.add('hidden');};
+    }
+
+    $('arthMBBtn').onclick=()=>{
+      const enr=getEnr(), all=JSON.parse(localStorage.getItem(M_KEY)||'{}');
+      const items=Object.entries(all).filter(([k,v])=>enr && k.startsWith(enr+'_D') && v.trim());
+      $('arthMBList').innerHTML=items.length
+        ? items.sort((a,b)=>Number(a[0].split('_D')[1])-Number(b[0].split('_D')[1]))
+            .map(([k,v])=>`<div class="p-2.5 rounded-xl bg-black border border-zinc-800"><div class="text-[10px] font-bold text-amber-300 mb-0.5">Day ${k.split('_D')[1]}</div><div>${v}</div></div>`).join('')
+        : `<div class="text-zinc-400">Abhi koi mistake save nahi hui hai. Har day ke andar apni 1 mistake likho!</div>`;
+      $('arthMBModal').classList.remove('hidden');
+    };
+  }
+
+  // 2. Weak Subject Indicator + Streak / Comeback Tag
+  function updInsights(){
+    initMistakeBank();
+    const enr=getEnr();
+    if(!enr || typeof getP!=='function') return;
+    const comp=getP(enr).c||{};
+    const doneDays=Object.keys(comp).map(Number).sort((a,b)=>a-b);
+
+    // Streak / Comeback badge
+    const st=$('arthStreakTag');
+    if(st){
+      if(!doneDays.length){st.textContent='🚀 Day 1 se shuru karo!';}
+      else {
+        let streak=1;
+        for(let i=doneDays.length-1;i>0;i--){
+          if(doneDays[i]-doneDays[i-1]===1) streak++; else break;
+        }
+        st.textContent = streak>=3 ? `🔥 ${streak}-Day Streak` : (streak===1 && doneDays.length>1 ? '💪 Comeback Mode' : `✅ ${doneDays.length} Day Done`);
+      }
+    }
+
+    // Weak Subject (least completed cards on grid)
+    const ws=$('arthWeakSub');
+    if(ws){
+      const counts={};
+      document.querySelectorAll('#grid > div, #grid > button').forEach(card=>{
+        const txt=card.textContent||'';
+        SUBS.forEach(s=>{
+          if(txt.includes(s)){
+            if(!counts[s]) counts[s]={done:0,tot:0};
+            counts[s].tot++;
+            if(txt.includes('Done')||txt.includes('✓')) counts[s].done++;
+          }
+        });
+      });
+      const sorted=Object.entries(counts).filter(([,v])=>v.done<v.tot).sort((a,b)=>(a[1].done/a[1].tot)-(b[1].done/b[1].tot));
+      ws.textContent=sorted.length ? `🎯 Focus next: ${sorted[0][0]}` : '🏆 All Subjects Done!';
+    }
+  }
+
+  // 3. Auto-Save MCQ Radio/Checkbox Choices inside Day Modal
+  document.addEventListener('change',(e)=>{
+    if(!e.target.closest('#quizBox')) return;
+    const enr=getEnr();
+    if(!enr || !window.act) return;
+    const key=`${enr}_D${act.d}`;
+    const drafts=JSON.parse(localStorage.getItem(Q_KEY)||'{}');
+    const state={};
+    document.querySelectorAll('#quizBox input').forEach((inp,i)=>{state[i]=inp.checked;});
+    drafts[key]=state;
+    localStorage.setItem(Q_KEY,JSON.stringify(drafts));
+  });
+
+  function restoreMCQ(){
+    const enr=getEnr();
+    if(!enr || !window.act) return;
+    const drafts=JSON.parse(localStorage.getItem(Q_KEY)||'{}');
+    const state=drafts[`${enr}_D${act.d}`];
+    if(!state) return;
+    document.querySelectorAll('#quizBox input').forEach((inp,i)=>{
+      if(state[i]!==undefined) inp.checked=state[i];
+    });
+  }
+
+  // 4. Teacher Mode: 1-Click "Copy Daily Summary" Button
+  function initTeacherCopy(){
+    const tp=$('tPanel');
+    if(!tp || $('arthCopyRepBtn')) return;
+    const btn=document.createElement('button');
+    btn.id='arthCopyRepBtn';
+    btn.type='button';
+    btn.className='w-full py-2 mt-2 mb-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs';
+    btn.textContent='📋 Copy Daily Summary for WhatsApp';
+    btn.onclick=()=>{
+      const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+      const rows=tp.innerText.split('\n').filter(l=>l.trim().length>3).slice(0,15).join('\n');
+      const txt=`*अर्थ Vidyapeeth — 25-Day Sprint Report*\nDate: ${today}\n\n${rows}`;
+      navigator.clipboard.writeText(txt).then(()=>alert('Report copied! Ab WhatsApp group mein paste kar do.')).catch(()=>prompt('Copy manually:',txt));
+    };
+    const badge=$('tBadge');
+    if(badge && badge.nextSibling) tp.insertBefore(btn,badge.nextSibling);
+    else tp.prepend(btn);
+  }
+
+  // Auto-run smoothly on UI updates
+  const obs=new MutationObserver(()=>{updInsights();initTeacherCopy();});
+  setTimeout(()=>{
+    updInsights();initTeacherCopy();
+    obs.observe(document.body,{childList:true,subtree:true});
+  },250);
+  document.addEventListener('click',(e)=>{
+    if(e.target.closest('#dayModal')) return;
+    setTimeout(()=>{
+      const dm=$('dayModal');
+      if(dm && !dm.classList.contains('hidden')) restoreMCQ();
+    },180);
+  });
+})();
+</script>
 </body>
 </html>
