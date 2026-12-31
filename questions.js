@@ -101,8 +101,7 @@ window.DAY_CONTENT = {
       "What does courage mean to Nelson Mandela? How does it relate to freedom?",
       "Write a letter to the Editor of a local daily highlighting the problem of erratic power supply in your locality (100–120 words)."
     ]
-  }
-};
+  },
   6: {
     audio: "#",
     mcqs: [
