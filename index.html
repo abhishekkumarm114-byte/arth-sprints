@@ -228,5 +228,129 @@ function renR(){$('rList').innerHTML='';S.roster.forEach((r,i)=>{const d=documen
 $('rAdd').onclick=()=>{const n=$('rName').value.trim(),e=$('rEnr').value.trim(),t=$('rTic').value.trim();if(!n||!e||!t)return;S.roster.push({name:n,enrollment:e,ticket:t});save();$('rName').value='';$('rEnr').value='';$('rTic').value='';renR()};
 show();
 </script>
+  <script>
+(function(){
+  const SUB_COLOR={Mathematics:'border-l-emerald-400',Physics:'border-l-cyan-400',Chemistry:'border-l-sky-400',Biology:'border-l-amber-400','Social Science':'border-l-rose-400',English:'border-l-violet-400'};
+  const M_KEY='arth_mistakes_v1';
+  let qTimer=null,qSec=600;
+
+  // 1. Top Sprint Progress Bar + Countdown
+  function updProg(){
+    const g=$('grid')||document.querySelector('#appView .grid');
+    if(!g)return;
+    let bar=$('arthProgWrap');
+    if(!bar){
+      bar=document.createElement('div');
+      bar.id='arthProgWrap';
+      bar.className='mb-4 p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2';
+      g.parentElement.insertBefore(bar,g);
+    }
+    const n=(S&&S.cur)?Object.keys(getP(S.cur.enrollment).c||{}).length:0;
+    const pct=Math.round((n/25)*100);
+    const diff=Math.max(0,Math.ceil((new Date('2027-01-30T23:59:59+05:30')-new Date())/86400000));
+    bar.innerHTML=`<div class="flex items-center justify-between text-xs"><span class="font-bold text-white">🎯 Sprint Progress: <span class="text-emerald-400">${n} / 25</span> (${pct}%)</span><span class="text-zinc-400">${diff>0?diff+' days left • Ends Jan 30, 2027':'Sprint Complete!'}</span></div><div class="w-full h-2 rounded-full bg-zinc-900 overflow-hidden"><div class="h-full bg-emerald-500 transition-all duration-300" style="width:${pct}%"></div></div>`;
+  }
+
+  // 2. Color-coded left border on Day cards
+  function tintCards(){
+    document.querySelectorAll('#grid > div, #grid > button').forEach(card=>{
+      const txt=card.textContent||'';
+      Object.entries(SUB_COLOR).forEach(([sub,cls])=>{
+        if(txt.includes(sub)){card.classList.add('border-l-4',cls);}
+      });
+    });
+  }
+
+  // 3. Quiz Timer + Mistake Diary + Ask Sir WhatsApp button inside Day Modal
+  function initDayExtras(){
+    const dm=$('dayModal'),qb=$('quizBox');
+    if(!dm||!qb||$('arthDayExtras'))return;
+    const wrap=document.createElement('div');
+    wrap.id='arthDayExtras';
+    wrap.className='mb-3 space-y-2';
+    wrap.innerHTML=`
+      <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs">
+        <span id="arthTimer" class="font-mono font-bold text-emerald-400">⏱ 10:00</span>
+        <button type="button" id="arthTimerBtn" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200 font-semibold">Start Timer</button>
+        <a id="arthAskBtn" href="https://wa.me/918252283020" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">Ask Sir (WA)</a>
+      </div>
+      <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1">
+        <div class="text-[11px] font-bold text-amber-300">✍️ Today's 1 Mistake to Never Repeat</div>
+        <input id="arthMistakeIn" type="text" placeholder="Write 1 trap or formula you got wrong today..." class="w-full px-2.5 py-1.5 rounded-lg bg-black border border-zinc-700 text-xs text-white">
+      </div>`;
+    qb.parentElement.insertBefore(wrap,qb);
+
+    $('arthTimerBtn').onclick=()=>{
+      if(qTimer){clearInterval(qTimer);qTimer=null;$('arthTimerBtn').textContent='Resume';return;}
+      $('arthTimerBtn').textContent='Pause';
+      qTimer=setInterval(()=>{
+        if(qSec<=0){clearInterval(qTimer);qTimer=null;$('arthTimer').textContent='⏰ Time Up!';return;}
+        qSec--;
+        const m=String(Math.floor(qSec/60)).padStart(2,'0'),s=String(qSec%60).padStart(2,'0');
+        $('arthTimer').textContent=`⏱ ${m}:${s}`;
+      },1000);
+    };
+
+    $('arthMistakeIn').oninput=()=>{
+      if(!S||!S.cur||!act)return;
+      const all=JSON.parse(localStorage.getItem(M_KEY)||'{}');
+      all[`${S.cur.enrollment}_D${act.d}`]=$('arthMistakeIn').value;
+      localStorage.setItem(M_KEY,JSON.stringify(all));
+    };
+  }
+
+  function syncDayExtras(){
+    if(!act||!S||!S.cur)return;
+    clearInterval(qTimer);qTimer=null;qSec=600;
+    if($('arthTimer'))$('arthTimer').textContent='⏱ 10:00';
+    if($('arthTimerBtn'))$('arthTimerBtn').textContent='Start Timer';
+    if($('arthAskBtn')){
+      const msg=encodeURIComponent(`Hello Sir, I need help with Day ${act.d} (${act.sub||''}) in the 25-Day Marks Accelerator.`);
+      $('arthAskBtn').href=`https://wa.me/918252283020?text=${msg}`;
+    }
+    if($('arthMistakeIn')){
+      const all=JSON.parse(localStorage.getItem(M_KEY)||'{}');
+      $('arthMistakeIn').value=all[`${S.cur.enrollment}_D${act.d}`]||'';
+    }
+  }
+
+  // 4. WhatsApp Share Button on Champion Card Modal
+  function initChampShare(){
+    const cm=$('champModal');
+    if(!cm||$('arthShareWA'))return;
+    const closeBtn=$('closeChamp');
+    if(!closeBtn)return;
+    const btn=document.createElement('a');
+    btn.id='arthShareWA';
+    btn.target='_blank';
+    btn.rel='noopener';
+    btn.className='block w-full text-center py-2.5 mt-2 rounded-xl bg-emerald-500 text-black font-bold text-sm';
+    btn.textContent='📲 Share Progress on WhatsApp';
+    closeBtn.parentElement.insertBefore(btn,closeBtn);
+  }
+
+  function syncChampShare(){
+    const btn=$('arthShareWA');
+    if(!btn||!act||!S||!S.cur)return;
+    const msg=encodeURIComponent(`Day ${act.d} Cleared! ✅\nStudent: ${S.cur.name}\nअर्थ Vidyapeeth | 25-Day Marks Accelerator 🚀`);
+    btn.href=`https://wa.me/?text=${msg}`;
+  }
+
+  // Hook into existing render/open functions safely
+  const origShow=window.show;
+  if(typeof origShow==='function'){
+    window.show=function(){origShow.apply(this,arguments);setTimeout(()=>{updProg();tintCards();},50);};
+  }
+  document.addEventListener('click',()=>{
+    setTimeout(()=>{
+      const dm=$('dayModal');
+      if(dm&&!dm.classList.contains('hidden')){initDayExtras();syncDayExtras();}
+      const cm=$('champModal');
+      if(cm&&!cm.classList.contains('hidden')){initChampShare();syncChampShare();}
+    },120);
+  });
+  setTimeout(()=>{updProg();tintCards();initDayExtras();initChampShare();},150);
+})();
+</script>
 </body>
 </html>
