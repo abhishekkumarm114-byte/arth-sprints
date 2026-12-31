@@ -516,3 +516,30 @@ window.DAY_CONTENT = {
     ]
   }
 };
+window.DAY_QUOTES = {
+  1:  ["🚀", "Aaj pehla din hai. Shuru kar diya, matlab aadhi jung jeet li."],
+  2:  ["🔥", "Chemistry ke reactions ki tarah, consistency bhi heat maangti hai."],
+  3:  ["🧠", "Jo aaj samajh kar padhega, board hall mein wahi muskuraega."],
+  4:  ["⚔️", "Itihaas yaad karne wale nahi, history banane wale ban jao."],
+  5:  ["🎯", "Week 1 finish line! Aaj chhoda toh streak toot jayegi."],
+  6:  ["📐", "Maths mein darr formula se nahi, practice ki kami se lagta hai."],
+  7:  ["⚡", "Loha tap kar hi majboot hota hai — tu bhi bas process par trust rakh."],
+  8:  ["🫀", "Thoda thak gaya hai? Paani pee, 5 minute saans le, phir wapas baith."],
+  9:  ["🌍", "Marks sirf kismat se nahi, roz ki chhoti mehnat se bante hain."],
+  10: ["✍️", "Aaj 10 din poore! Tu bheed se aage nikal chuka hai."],
+  11: ["📏", "Har bade sawal ka hal chhote steps mein chhupa hota hai."],
+  12: ["🧪", "Carbon sabse strong bond banata hai — tu bhi apna focus strong rakh."],
+  13: ["🧘", "Tension lene se marks nahi badhte, 10 MCQ solve karne se badhte hain."],
+  14: ["⚖️", "Balance hi asli power hai — padhai bhi, rest bhi."],
+  15: ["🏆", "Halfway cross! Ab peeche mudne ka koi option nahi."],
+  16: ["📈", "Trigonometry tough lagti hai? Ek page solve kar, confidence double hoga."],
+  17: ["💡", "Andhera kitna bhi ho, ek sahi focus beam sab clear kar deti hai."],
+  18: ["🌱", "Har din ka 1% improvement exam tak 100% result ban jata hai."],
+  19: ["💰", "Aaj ka time tera sabse bada investment hai — iska interest board mein milega."],
+  20: ["🌙", "20 din ho gaye! Ab sirf 5 din ka last sprint bacha hai."],
+  21: ["⭕", "Circle complete hone wala hai — apne dar par apna control rakh."],
+  22: ["🔋", "Charge full rakh, bas kuch din aur — phir aazaadi hi aazaadi."],
+  23: ["🌿", "Apna environment clean rakh, distractions mute kar, aur bas focus."],
+  24: ["🗺️", "Map par jagah yaad ho rahi hai, ab topper list mein apna naam dhoondh."],
+  25: ["👑", "25/25 Champion! Ab board paper ko apni mehnat dikhane ka time hai."]
+};
