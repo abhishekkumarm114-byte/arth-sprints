@@ -404,6 +404,7 @@ show();
 
   // 2. Weak Subject Indicator + Streak / Comeback Tag
   function updInsights(){
+    initMistakeBank();
         const doneCards = [...document.querySelectorAll('#grid > div, #grid > button')].filter(c => c.textContent.includes('Done') || c.textContent.includes('✓'));
     const st=$('arthStreakTag');
     if(st){
