@@ -404,23 +404,11 @@ show();
 
   // 2. Weak Subject Indicator + Streak / Comeback Tag
   function updInsights(){
-    initMistakeBank();
-    const enr=getEnr();
-    if(!enr || typeof getP!=='function') return;
-    const comp=getP(enr).c||{};
-    const doneDays=Object.keys(comp).map(Number).sort((a,b)=>a-b);
-
-    // Streak / Comeback badge
+        const doneCards = [...document.querySelectorAll('#grid > div, #grid > button')].filter(c => c.textContent.includes('Done') || c.textContent.includes('✓'));
     const st=$('arthStreakTag');
     if(st){
-      if(!doneDays.length){st.textContent='🚀 Day 1 se shuru karo!';}
-      else {
-        let streak=1;
-        for(let i=doneDays.length-1;i>0;i--){
-          if(doneDays[i]-doneDays[i-1]===1) streak++; else break;
-        }
-        st.textContent = streak>=3 ? `🔥 ${streak}-Day Streak` : (streak===1 && doneDays.length>1 ? '💪 Comeback Mode' : `✅ ${doneDays.length} Day Done`);
-      }
+      const n=doneCards.length;
+      st.textContent = n===0 ? '🚀 Day 1 se shuru karo!' : n>=3 ? `🔥 ${n} Days Cleared` : `✅ ${n} Day${n>1?'s':''} Done`;
     }
 
     // Weak Subject (least completed cards on grid)
