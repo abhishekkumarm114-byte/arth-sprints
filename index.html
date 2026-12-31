@@ -341,7 +341,8 @@ show();
   if(typeof origShow==='function'){
     window.show=function(){origShow.apply(this,arguments);setTimeout(()=>{updProg();tintCards();},50);};
   }
-  document.addEventListener('click',()=>{
+    document.addEventListener('click',(e)=>{
+    if(e.target.closest('#arthDayExtras') || e.target.closest('#dayModal')) return;
     setTimeout(()=>{
       const dm=$('dayModal');
       if(dm&&!dm.classList.contains('hidden')){initDayExtras();syncDayExtras();}
