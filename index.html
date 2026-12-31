@@ -180,14 +180,20 @@ function openDay(d,sub,tit,bs){
   act={d,sub,tit,bs};qPass=false;
   $('mBadge').textContent=`Day ${d}${bs?' ★':''}`;$('mSub').textContent=sub;$('mTitle').textContent=tit;$('mDate').textContent=`Jan ${5+d}, 2027`;
   $('chkAudio').checked=false;$('chkCopy').checked=false;$('qRes').textContent='';
+    const dc=(window.DAY_CONTENT||{})[d];
+  $('audioUrl').href=dc?.audio||'#';
   $('quizBox').innerHTML='';
-  for(let i=0;i<10;i++){
+  const qList=dc?.mcqs||Array.from({length:10},(_,i)=>[`[${sub}] Board MCQ on ${tit}`,['Opt A','Opt B','Opt C','Opt D'],i%4]);
+  qList.forEach(([q,opts,ans],i)=>{
     const div=document.createElement('div');div.className='text-xs p-2 rounded bg-zinc-950 border border-zinc-800';
-    div.innerHTML=`<div class="font-semibold mb-1">${i+1}. [${sub}] Board MCQ on ${tit}</div>`+['A','B','C','D'].map((o,oi)=>`<label class="mr-3"><input type="radio" name="q${i}" value="${oi}" class="accent-emerald-500"> Opt ${o}</label>`).join('');
+    div.dataset.ans=ans;
+    div.innerHTML=`<div class="font-semibold mb-1">${i+1}. ${q}</div>`+opts.map((o,oi)=>`<label class="block sm:inline-block mr-3 mt-1"><input type="radio" name="q${i}" value="${oi}" class="accent-emerald-500"> ${o}</label>`).join('');
     $('quizBox').appendChild(div);
-  }
-  const cnt=sub==='Mathematics'?6:3;$('t3Head').textContent=`Task 3: ${cnt} Copy-Solve Questions`;
-  $('subjList').innerHTML=Array.from({length:cnt},(_,i)=>`<li>Write complete board-pattern solution #${i+1} for ${tit}.</li>`).join('');
+  });
+  const cList=dc?.copy||Array.from({length:sub==='Mathematics'?6:3},(_,i)=>`Write complete board-pattern solution #${i+1} for ${tit}.`);
+  $('t3Head').textContent=`Task 3: ${cList.length} Copy-Solve Questions`;
+  $('subjList').innerHTML=cList.map(x=>`<li>${x}</li>`).join('');
+
   updGate();$('dayModal').classList.remove('hidden');
 }
 function updGate(){
