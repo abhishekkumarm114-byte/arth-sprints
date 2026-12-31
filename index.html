@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>अर्थ Vidyapeeth — 25-Day Marks Accelerator</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>*{font-family:'Poppins',sans-serif}body{background:#000;color:#fff}.card{background:#0f0f10;border:1px solid #27272a}.boss{border-color:#f59e0b!important}</style>
+</head>
+<body class="min-h-screen antialiased">
+<div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+  <div class="card w-full max-w-md rounded-2xl p-6 shadow-2xl">
+    <div class="text-center mb-5">
+      <div class="w-20 h-20 mx-auto rounded-full border border-white/20 bg-zinc-900 flex items-center justify-center overflow-hidden mb-3">
+        <img src="logo.png" alt="अर्थ" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div style="display:none" class="w-full h-full items-center justify-center text-xl font-extrabold">अर्थ</div>
+      </div>
+      <h1 class="text-2xl font-extrabold">अर्थ Vidyapeeth</h1>
+      <p class="text-xs text-zinc-400">संकल्पित संघर्ष, निश्चित जीत।</p>
+      <div class="mt-2 inline-block px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[11px] text-emerald-400">25-Day Marks Accelerator • Jan 6–30, 2027</div>
+    </div>
+    <form id="loginForm" class="space-y-3">
+      <input id="enr" required placeholder="Enrollment No. (e.g., AV/10/26)" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-sm text-white">
+      <input id="tic" required placeholder="Hall Ticket No. (e.g., pf01)" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-sm text-white">
+      <p id="loginErr" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-900 rounded-lg px-3 py-2"></p>
+      <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm bg-white text-black">Verify &amp; Enter Sprint</button>
+    </form>
+    <div class="mt-3 flex justify-between text-xs">
+      <button id="demoBtn" type="button" class="text-emerald-400 font-semibold">Fill Demo (AV/10/26 / pf01)</button>
+      <button id="resetBtn" type="button" class="text-zinc-500">Reset Data</button>
+    </div>
+    <div class="mt-5 pt-3 border-t border-zinc-800 flex justify-between text-[11px] text-zinc-500">
+      <span>Mansa Palace 2nd Fl., Mithapur, Patna</span>
+      <button id="tLoginBtn" type="button" class="text-zinc-200 underline font-semibold">Teacher Mode</button>
+    </div>
+  </div>
+</div>
+
+<div id="dashView" class="hidden min-h-screen pb-12">
+  <header class="sticky top-0 z-30 bg-black/95 border-b border-zinc-800 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full border border-zinc-700 bg-zinc-900 flex items-center justify-center overflow-hidden">
+          <img src="logo.png" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div style="display:none" class="w-full h-full items-center justify-center text-[11px] font-bold">अर्थ</div>
+        </div>
+        <div><div class="text-sm font-bold leading-tight">अर्थ Vidyapeeth Sprint</div><div id="banner" class="text-[11px] text-zinc-400"></div></div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span id="streak" class="px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-amber-400 font-semibold"></span>
+        <button id="tDashBtn" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700">Teacher</button>
+        <button id="outBtn" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-4 py-5">
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
+      <div class="card rounded-xl p-3.5"><div class="text-[11px] text-zinc-400">Completed</div><div id="statDone" class="text-xl font-extrabold">0 / 25</div></div>
+      <div class="card rounded-xl p-3.5"><div class="text-[11px] text-zinc-400">Badge</div><div id="statBadge" class="text-lg font-bold text-emerald-400">Starter</div></div>
+      <div class="card rounded-xl p-3.5 col-span-2 sm:col-span-1"><div class="text-[11px] text-zinc-400">Daily Loop</div><div class="text-xs font-bold mt-1">Audio + 10 MCQ + Copy</div></div>
+    </div>
+    <div id="filters" class="flex flex-wrap gap-2 mb-4"></div>
+    <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+  </main>
+</div>
+
+<div id="dayModal" class="hidden fixed inset-0 z-40 bg-black/90 overflow-y-auto p-3">
+  <div class="max-w-2xl mx-auto card rounded-2xl p-5 my-4">
+    <div class="flex justify-between items-start border-b border-zinc-800 pb-3 mb-4">
+      <div><span id="mBadge" class="px-2 py-0.5 rounded-full bg-white text-black text-[11px] font-bold"></span> <span id="mSub" class="text-xs text-emerald-400 font-semibold ml-1"></span><h2 id="mTitle" class="text-lg font-bold mt-1"></h2><p id="mDate" class="text-[11px] text-zinc-400"></p></div>
+      <button id="closeDay" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-xs">Close</button>
+    </div>
+    <div class="p-3.5 rounded-xl bg-black border border-zinc-800 mb-4">
+      <div class="flex justify-between text-xs font-bold mb-2"><span>Task 1: Audio Overview</span><span id="s1" class="text-zinc-400">Pending</span></div>
+      <a id="audioUrl" href="#" target="_blank" class="inline-block px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs mb-2">Open Audio →</a>
+      <label class="flex items-center gap-2 text-xs"><input id="chkAudio" type="checkbox" class="accent-emerald-500"> Listened to complete audio</label>
+    </div>
+    <div class="p-3.5 rounded-xl bg-black border border-zinc-800 mb-4">
+      <div class="flex justify-between text-xs font-bold mb-2"><span>Task 2: 10 MCQs (Pass: 7/10)</span><span id="s2" class="text-zinc-400">Pending</span></div>
+      <div id="quizBox" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+      <div class="mt-3 flex items-center gap-3"><button id="chkQuiz" type="button" class="px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-bold">Check Score</button><span id="qRes" class="text-xs font-bold"></span></div>
+    </div>
+    <div class="p-3.5 rounded-xl bg-black border border-zinc-800 mb-4">
+      <div class="flex justify-between text-xs font-bold mb-2"><span id="t3Head">Task 3: Copy-Solve</span><span id="s3" class="text-zinc-400">Pending</span></div>
+      <ol id="subjList" class="list-decimal list-inside space-y-1.5 text-xs text-zinc-200 mb-2"></ol>
+      <label class="flex items-center gap-2 text-xs"><input id="chkCopy" type="checkbox" class="accent-emerald-500"> Solved neatly in Copy for teacher check</label>
+    </div>
+    <button id="submitDay" disabled class="w-full py-3 rounded-xl font-bold text-sm bg-zinc-800 text-zinc-500">Complete All 3 Tasks to Submit</button>
+  </div>
+</div>
+
+<div id="gateModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+  <div class="card w-full max-w-sm rounded-2xl p-5">
+    <h3 class="font-bold mb-1">Level Locked</h3><p id="gateDesc" class="text-xs text-zinc-400 mb-3"></p>
+    <input id="gateKey" placeholder="Enter key (e.g., L2-XXXX)" class="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-sm uppercase mb-2">
+    <p id="gateErr" class="hidden text-xs text-red-400 mb-2"></p>
+    <div class="flex gap-2"><button id="unlockBtn" class="flex-1 py-2 rounded-xl bg-emerald-500 text-black text-xs font-bold">Unlock</button><button id="closeGate" class="px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs">Cancel</button></div>
+  </div>
+</div>
+
+<div id="champModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+  <div class="w-full max-w-sm rounded-2xl bg-black border-2 border-emerald-400 p-5 text-center">
+    <div class="text-[11px] font-bold text-emerald-400 uppercase">अर्थ Vidyapeeth • Cleared</div>
+    <h2 id="cTitle" class="text-xl font-extrabold my-1"></h2>
+    <p id="cBadge" class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-500 text-amber-300 text-xs font-bold mb-3"></p>
+    <div class="text-left text-xs bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-1 mb-3">
+      <div>Student: <b id="cName"></b></div><div>Enrollment: <b id="cEnr"></b></div><div>Hall Ticket: <b id="cTic"></b></div>
+    </div>
+    <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/50 mb-3">
+      <div class="text-[10px] text-emerald-300">Next Day Personal Key</div>
+      <div id="cKey" class="text-lg font-extrabold tracking-widest"></div>
+    </div>
+    <div class="flex gap-2"><button id="copyKey" class="flex-1 py-2 rounded-xl bg-emerald-500 text-black text-xs font-bold">Copy Key</button><button id="closeChamp" class="flex-1 py-2 rounded-xl bg-white text-black text-xs font-bold">Done</button></div>
+  </div>
+</div>
+
+<div id="tModal" class="hidden fixed inset-0 z-50 bg-black/90 overflow-y-auto p-3">
+  <div class="max-w-3xl mx-auto card rounded-2xl p-5 my-4">
+    <div class="flex justify-between items-center border-b border-zinc-800 pb-3 mb-4"><h2 class="font-bold">Teacher Mode</h2><button id="closeT" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-xs">Close</button></div>
+    <div id="pinGate" class="max-w-xs mx-auto text-center py-4">
+      <input id="pinIn" type="password" placeholder="Enter PIN (8252)" class="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-center text-sm mb-2">
+      <button id="pinBtn" class="w-full py-2 rounded-xl bg-white text-black text-xs font-bold">Unlock</button>
+      <p id="pinErr" class="hidden text-xs text-red-400 mt-2">Wrong PIN</p>
+    </div>
+    <div id="tPanel" class="hidden space-y-4 text-xs">
+      <div class="p-3 rounded-xl bg-black border border-zinc-800">
+        <div class="font-bold mb-2">Generate 24 Student Keys</div>
+        <div class="flex gap-2 mb-2"><input id="lkEnr" placeholder="Enrollment No." class="flex-1 px-2.5 py-1.5 rounded bg-zinc-950 border border-zinc-700"><button id="lkBtn" class="px-3 py-1.5 rounded bg-emerald-500 text-black font-bold">Generate</button></div>
+        <div id="lkGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px]"></div>
+      </div>
+      <div class="p-3 rounded-xl bg-black border border-zinc-800">
+        <div class="font-bold mb-2">Student Roster</div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-2">
+          <input id="rName" placeholder="Name" class="px-2 py-1.5 rounded bg-zinc-950 border border-zinc-700">
+          <input id="rEnr" placeholder="Enrollment" class="px-2 py-1.5 rounded bg-zinc-950 border border-zinc-700">
+          <input id="rTic" placeholder="Hall Ticket" class="px-2 py-1.5 rounded bg-zinc-950 border border-zinc-700">
+          <button id="rAdd" class="py-1.5 rounded bg-white text-black font-bold">Add</button>
+        </div>
+        <div id="rList" class="divide-y divide-zinc-800 max-h-40 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SALT='ARTH2027-MITHAPUR',PIN='8252',KEY='arth_sprint_v4';
+const DEF_R=[{name:'Demo Student',enrollment:'AV/10/26',ticket:'pf01'},{name:'Aarav Sharma',enrollment:'AV27-001',ticket:'HT101'}];
+const PLAN=[
+[1,'Mathematics','Real Numbers + Polynomials + Linear Eq.'],[2,'Physics & Chem','Chemical Reactions + Acids, Bases & Salts'],[3,'Biology','Life Processes (Nutrition & Respiration)'],[4,'Social Science','History: Nationalism in Europe & India'],[5,'English','First Flight Prose I + Letter','Bronze'],
+[6,'Mathematics','Quadratic Eq. + Arithmetic Prog.'],[7,'Physics & Chem','Metals & Non-Metals'],[8,'Biology','Life Processes (Transport & Excretion)'],[9,'Social Science','Geo: Resources, Water & Agriculture'],[10,'English','First Flight Prose II + Analytical Para','Silver'],
+[11,'Mathematics','Triangles + Coordinate Geometry'],[12,'Physics & Chem','Carbon & Its Compounds'],[13,'Biology','Control & Coordination'],[14,'Social Science','Civics: Power Sharing & Federalism'],[15,'English','First Flight Poetry (All Poems)','Gold'],
+[16,'Mathematics','Trigonometry + Heights & Distances'],[17,'Physics & Chem','Light + Human Eye'],[18,'Biology','How Do Organisms Reproduce?'],[19,'Social Science','Eco: Development, Sectors & Money'],[20,'English','Footprints Without Feet (Ch 1–5)','Platinum'],
+[21,'Mathematics','Circles + Areas + Vol. + Stats & Prob.'],[22,'Physics & Chem','Electricity + Magnetic Effects'],[23,'Biology','Heredity + Our Environment'],[24,'Social Science','Print + Minerals + Parties + Map'],[25,'English','Footprints (Ch 6–9) + Grammar','Champion']
+];
+const $=id=>document.getElementById(id);
+let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}})()||{roster:DEF_R,prog:{},cur:null};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const genKey=(e,d)=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',t=`${e.trim().toUpperCase()}-D${d}-${SALT}`;let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h)+t.charCodeAt(i);h=Math.abs(h);let c='';for(let i=0;i<4;i++){c+=A[h%A.length];h=Math.floor(h/7)+i*13+t.charCodeAt(i%t.length)}return`L${d}-${c}`};
+const getP=e=>{const k=e.toUpperCase();if(!S.prog[k])S.prog[k]={u:1,c:{}};return S.prog[k]};
+const badge=n=>n>=25?'Champion':n>=20?'Platinum':n>=15?'Gold':n>=10?'Silver':n>=5?'Bronze':'Starter';
+let flt='All',act=null,qPass=false,gateD=0;
+
+function show(){
+  if(!S.cur){$('loginView').classList.remove('hidden');$('dashView').classList.add('hidden');return}
+  $('loginView').classList.add('hidden');$('dashView').classList.remove('hidden');
+  const p=getP(S.cur.enrollment),n=Object.keys(p.c).length;
+  $('banner').textContent=`${S.cur.name} • ${S.cur.enrollment}`;$('streak').textContent=`${n} Days`;$('statDone').textContent=`${n} / 25`;$('statBadge').textContent=badge(n);
+  const subs=['All','Mathematics','Physics & Chem','Biology','Social Science','English'];
+  $('filters').innerHTML='';subs.forEach(s=>{const b=document.createElement('button');b.className=`px-3 py-1 rounded-full text-xs border ${flt===s?'bg-white text-black border-white':'bg-zinc-950 text-zinc-400 border-zinc-800'}`;b.textContent=s;b.onclick=()=>{flt=s;show()};$('filters').appendChild(b)});
+  $('grid').innerHTML='';
+  PLAN.filter(x=>flt==='All'||x[1]===flt).forEach(([d,sub,tit,bs])=>{
+    const done=!!p.c[d],unl=d<=p.u,el=document.createElement('div');
+    el.className=`card rounded-xl p-3.5 cursor-pointer hover:border-white ${bs?'boss':''}`;
+    el.innerHTML=`<div class="flex justify-between text-[11px] mb-1"><span class="px-2 py-0.5 rounded-full font-bold ${done?'bg-emerald-500 text-black':unl?'bg-white text-black':'bg-zinc-800 text-zinc-400'}">Day ${d}${bs?' ★':''}</span><span class="${done?'text-emerald-400':unl?'text-zinc-300':'text-zinc-600'}">${done?'✓ Done':unl?'Open':'Locked'}</span></div><div class="text-[11px] text-emerald-400 font-semibold">${sub}</div><div class="text-sm font-bold leading-snug">${tit}</div><div class="text-[10px] text-zinc-500 mt-1">Jan ${5+d}, 2027${bs?' • '+bs:''}</div>`;
+    el.onclick=()=>unl?openDay(d,sub,tit,bs):openGate(d);
+    $('grid').appendChild(el);
+  });
+}
+function openDay(d,sub,tit,bs){
+  act={d,sub,tit,bs};qPass=false;
+  $('mBadge').textContent=`Day ${d}${bs?' ★':''}`;$('mSub').textContent=sub;$('mTitle').textContent=tit;$('mDate').textContent=`Jan ${5+d}, 2027`;
+  $('chkAudio').checked=false;$('chkCopy').checked=false;$('qRes').textContent='';
+  $('quizBox').innerHTML='';
+  for(let i=0;i<10;i++){
+    const div=document.createElement('div');div.className='text-xs p-2 rounded bg-zinc-950 border border-zinc-800';
+    div.innerHTML=`<div class="font-semibold mb-1">${i+1}. [${sub}] Board MCQ on ${tit}</div>`+['A','B','C','D'].map((o,oi)=>`<label class="mr-3"><input type="radio" name="q${i}" value="${oi}" class="accent-emerald-500"> Opt ${o}</label>`).join('');
+    $('quizBox').appendChild(div);
+  }
+  const cnt=sub==='Mathematics'?6:3;$('t3Head').textContent=`Task 3: ${cnt} Copy-Solve Questions`;
+  $('subjList').innerHTML=Array.from({length:cnt},(_,i)=>`<li>Write complete board-pattern solution #${i+1} for ${tit}.</li>`).join('');
+  updGate();$('dayModal').classList.remove('hidden');
+}
+function updGate(){
+  const a=$('chkAudio').checked,q=qPass,c=$('chkCopy').checked;
+  $('s1').textContent=a?'Done':'Pending';$('s2').textContent=q?'Done':'Pending';$('s3').textContent=c?'Done':'Pending';
+  const b=$('submitDay');b.disabled=!(a&&q&&c);
+  b.className=a&&q&&c?'w-full py-3 rounded-xl font-bold text-sm bg-emerald-500 text-black':'w-full py-3 rounded-xl font-bold text-sm bg-zinc-800 text-zinc-500';
+  b.textContent=a&&q&&c?'Submit & Claim Champion Card':'Complete All 3 Tasks to Submit';
+}
+function openGate(d){gateD=d;$('gateDesc').textContent=`Enter Day ${d-1} secret key to unlock Day ${d}.`;$('gateKey').value='';$('gateErr').classList.add('hidden');$('gateModal').classList.remove('hidden')}
+$('loginForm').onsubmit=e=>{e.preventDefault();const en=$('enr').value.trim().toUpperCase(),tc=$('tic').value.trim().toUpperCase(),m=S.roster.find(r=>r.enrollment.toUpperCase()===en&&r.ticket.toUpperCase()===tc);if(!m){$('loginErr').textContent='Invalid Enrollment or Hall Ticket.';$('loginErr').classList.remove('hidden');return}$('loginErr').classList.add('hidden');S.cur=m;save();show()};
+$('demoBtn').onclick=()=>{$('enr').value='AV/10/26';$('tic').value='pf01'};
+$('resetBtn').onclick=()=>{localStorage.removeItem(KEY);location.reload()};
+$('outBtn').onclick=()=>{S.cur=null;save();show()};
+$('closeDay').onclick=()=>$('dayModal').classList.add('hidden');
+$('chkAudio').onchange=updGate;$('chkCopy').onchange=updGate;
+$('chkQuiz').onclick=()=>{let s=0;for(let i=0;i<10;i++){const p=document.querySelector(`input[name="q${i}"]:checked`);if(p&&+p.value===i%4)s++}qPass=s>=7;$('qRes').textContent=qPass?`Passed ${s}/10`:`Score ${s}/10 (Need 7)`;$('qRes').className=`text-xs font-bold ${qPass?'text-emerald-400':'text-red-400'}`;updGate()};
+$('submitDay').onclick=()=>{const p=getP(S.cur.enrollment);p.c[act.d]=1;if(act.d<25&&p.u<=act.d)p.u=act.d+1;save();$('dayModal').classList.add('hidden');show();$('cTitle').textContent=`Day ${act.d} Cleared!`;$('cBadge').textContent=act.bs||badge(Object.keys(p.c).length);$('cName').textContent=S.cur.name;$('cEnr').textContent=S.cur.enrollment;$('cTic').textContent=S.cur.ticket;$('cKey').textContent=act.d<25?genKey(S.cur.enrollment,act.d+1):'CHAMPION-2027';$('champModal').classList.remove('hidden')};
+$('closeChamp').onclick=()=>$('champModal').classList.add('hidden');
+$('copyKey').onclick=()=>{navigator.clipboard?.writeText($('cKey').textContent);$('copyKey').textContent='Copied!'};
+$('unlockBtn').onclick=()=>{if($('gateKey').value.trim().toUpperCase()===genKey(S.cur.enrollment,gateD)){const p=getP(S.cur.enrollment);if(p.u<gateD)p.u=gateD;save();$('gateModal').classList.add('hidden');show()}else{$('gateErr').textContent='Invalid key.';$('gateErr').classList.remove('hidden')}};
+$('closeGate').onclick=()=>$('gateModal').classList.add('hidden');
+const openT=()=>{$('pinGate').classList.remove('hidden');$('tPanel').classList.add('hidden');$('pinIn').value='';$('pinErr').classList.add('hidden');$('tModal').classList.remove('hidden')};
+$('tLoginBtn').onclick=openT;$('tDashBtn').onclick=openT;$('closeT').onclick=()=>$('tModal').classList.add('hidden');
+$('pinBtn').onclick=()=>{if($('pinIn').value.trim()!==PIN){$('pinErr').classList.remove('hidden');return}$('pinGate').classList.add('hidden');$('tPanel').classList.remove('hidden');renR()};
+$('lkBtn').onclick=()=>{const e=$('lkEnr').value.trim().toUpperCase();if(!e)return;$('lkGrid').
