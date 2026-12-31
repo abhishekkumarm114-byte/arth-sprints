@@ -476,11 +476,7 @@ show();
   }
 
   // Auto-run smoothly on UI updates
-  const obs=new MutationObserver(()=>{updInsights();initTeacherCopy();});
-  setTimeout(()=>{
-    updInsights();initTeacherCopy();
-    obs.observe(document.body,{childList:true,subtree:true});
-  },250);
+    setInterval(()=>{updInsights();initTeacherCopy();},1500);
   document.addEventListener('click',(e)=>{
     if(e.target.closest('#dayModal')) return;
     setTimeout(()=>{
