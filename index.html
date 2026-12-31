@@ -210,7 +210,7 @@ $('resetBtn').onclick=()=>{localStorage.removeItem(KEY);location.reload()};
 $('outBtn').onclick=()=>{S.cur=null;save();show()};
 $('closeDay').onclick=()=>$('dayModal').classList.add('hidden');
 $('chkAudio').onchange=updGate;$('chkCopy').onchange=updGate;
-$('chkQuiz').onclick=()=>{let s=0;for(let i=0;i<10;i++){const p=document.querySelector(`input[name="q${i}"]:checked`);if(p&&+p.value===i%4)s++}qPass=s>=7;$('qRes').textContent=qPass?`Passed ${s}/10`:`Score ${s}/10 (Need 7)`;$('qRes').className=`text-xs font-bold ${qPass?'text-emerald-400':'text-red-400'}`;updGate()};
+$('chkQuiz').onclick=()=>{let s=0;const divs=document.querySelectorAll('#quizBox>div');divs.forEach((d,i)=>{const p=document.querySelector(`input[name="q${i}"]:checked`);if(p&&+p.value===+d.dataset.ans)s++});qPass=s>=7;alert(qPass?`Passed! Score: ${s}/10`:`Score: ${s}/10. Need 7/10 to pass.`);updGate()};
 $('submitDay').onclick=()=>{const p=getP(S.cur.enrollment);p.c[act.d]=1;if(act.d<25&&p.u<=act.d)p.u=act.d+1;save();$('dayModal').classList.add('hidden');show();$('cTitle').textContent=`Day ${act.d} Cleared!`;$('cBadge').textContent=act.bs||badge(Object.keys(p.c).length);$('cName').textContent=S.cur.name;$('cEnr').textContent=S.cur.enrollment;$('cTic').textContent=S.cur.ticket;$('cKey').textContent=act.d<25?genKey(S.cur.enrollment,act.d+1):'CHAMPION-2027';$('champModal').classList.remove('hidden')};
 $('closeChamp').onclick=()=>$('champModal').classList.add('hidden');
 $('copyKey').onclick=()=>{navigator.clipboard?.writeText($('cKey').textContent);$('copyKey').textContent='Copied!'};
