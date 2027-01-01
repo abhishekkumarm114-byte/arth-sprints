@@ -486,5 +486,108 @@ show();
   });
 })();
 </script>
+  <script>
+(() => {
+  const DOUBT_API = "https://script.google.com/macros/s/AKfycbxOXS53WcVjjzogsWb5nakoqfzyR9QneEozLis4KtOsFblUB5k0TpJQzKDni9Ue3UXJ2A/exec";
+
+  // 1. Add "Raise Doubt" box inside Day Modal (for Students)
+  function addDoubtBox() {
+    const dm = document.getElementById('dayModal');
+    if (!dm || document.getElementById('arthDoubtBox')) return;
+
+    const box = document.createElement('div');
+    box.id = 'arthDoubtBox';
+    box.className = 'mt-4 p-3 rounded-xl bg-zinc-900 border border-zinc-700';
+    box.innerHTML = `
+      <div class="text-xs font-bold text-amber-400 mb-2">❓ Stuck on a question? Ask Subject Teacher</div>
+      <select id="dSub" class="w-full mb-2 p-2 rounded-lg bg-zinc-800 text-white text-xs">
+        <option value="Maths">Maths (Adarsh Sir)</option>
+        <option value="Physics">Physics (Abhishek Sir)</option>
+        <option value="Chemistry">Chemistry (Abhishek Sir)</option>
+        <option value="Biology">Biology (Urvashi Miss)</option>
+        <option value="SST">SST (Sagar Sir)</option>
+        <option value="English">English (Vishal Sir)</option>
+      </select>
+      <input id="dQ" placeholder="Question No. (e.g. Q4)" class="w-full mb-2 p-2 rounded-lg bg-zinc-800 text-white text-xs" />
+      <textarea id="dTxt" rows="2" placeholder="Write your doubt briefly..." class="w-full mb-2 p-2 rounded-lg bg-zinc-800 text-white text-xs"></textarea>
+      <button id="dSendBtn" type="button" class="w-full py-2 rounded-lg bg-amber-500 text-black font-bold text-xs">Send Doubt to Teacher</button>
+      <div id="dMsg" class="text-[11px] text-emerald-400 mt-1 hidden">✅ Sent! Teacher notified.</div>
+    `;
+    (dm.querySelector('.overflow-y-auto') || dm).appendChild(box);
+
+    document.getElementById('dSendBtn').onclick = async () => {
+      const btn = document.getElementById('dSendBtn');
+      const payload = {
+        studentId: localStorage.getItem('arth_student_id') || "Demo Student",
+        day: (dm.textContent.match(/Day\s*(\d+)/i) || ["", "1"])[1],
+        subject: document.getElementById('dSub').value,
+        question: document.getElementById('dQ').value || "General",
+        doubt: document.getElementById('dTxt').value.trim()
+      };
+      if (!payload.doubt) return alert("Please write your doubt first.");
+      btn.textContent = "Sending...";
+      btn.disabled = true;
+      try {
+        await fetch(DOUBT_API, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        document.getElementById('dMsg').classList.remove('hidden');
+        document.getElementById('dTxt').value = "";
+        document.getElementById('dQ').value = "";
+      } catch (e) {
+        alert("Could not send doubt. Check internet.");
+      }
+      btn.textContent = "Send Doubt to Teacher";
+      btn.disabled = false;
+    };
+  }
+
+  // 2. Add "Student Doubts Queue" inside Teacher Panel
+  function addTeacherDoubts() {
+    const tp = document.getElementById('tPanel');
+    if (!tp || document.getElementById('arthTDoubts')) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'arthTDoubts';
+    wrap.className = 'mt-3 p-3 rounded-xl bg-zinc-900 border border-zinc-700';
+    wrap.innerHTML = `
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-xs font-bold text-amber-400">📩 Pending Student Doubts</span>
+        <button id="tRefreshDoubts" type="button" class="text-[11px] px-2 py-1 rounded bg-zinc-800 text-white">Refresh</button>
+      </div>
+      <div id="tDoubtList" class="space-y-2 max-h-48 overflow-y-auto text-xs text-zinc-300">Tap Refresh to load doubts...</div>
+    `;
+    tp.appendChild(wrap);
+
+    document.getElementById('tRefreshDoubts').onclick = async () => {
+      const list = document.getElementById('tDoubtList');
+      list.textContent = "Loading...";
+      try {
+        const res = await fetch(`${DOUBT_API}?subject=all`);
+        const json = await res.json();
+        list.innerHTML = json.doubts.length
+          ? json.doubts.slice(0, 15).map(d => `
+              <div class="p-2 rounded-lg bg-zinc-800 border border-zinc-700">
+                <div class="font-bold text-white">[${d.subject}] Day ${d.day} • ${d.question}</div>
+                <div class="text-zinc-300 mt-0.5">${d.doubt}</div>
+                <div class="text-[10px] text-zinc-400 mt-1">Student: ${d.studentId}</div>
+              </div>
+            `).join('')
+          : '<div class="text-zinc-400">No doubts yet!</div>';
+      } catch (e) {
+        list.textContent = "Failed to load doubts.";
+      }
+    };
+  }
+
+  setInterval(() => {
+    addDoubtBox();
+    addTeacherDoubts();
+  }, 1500);
+})();
+</script>
 </body>
 </html>
