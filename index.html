@@ -353,137 +353,147 @@ show();
   setTimeout(()=>{updProg();tintCards();initDayExtras();initChampShare();},150);
 })();
 </script>
-  <script>
-(function(){
-  const M_KEY='arth_mistakes_v1';
-  const Q_KEY='arth_mcq_draft_v1';
-  const SUBS=['Mathematics','Physics','Chemistry','Biology','Social Science','English'];
+ <script>
+(() => {
+  const API = "https://script.google.com/macros/s/AKfycbxOXS53WcVjjzogsWb5nakoqfzyR9QneEozLis4KtOsFblUB5k0TpJQzKDni9Ue3UXJ2A/exec";
 
-  // Helper: current student enrollment ID
-  const getEnr=()=> (window.S && S.cur && S.cur.enrollment) ? S.cur.enrollment : null;
-
-  // 1. "My Mistakes" Bank Button + Popup Modal
-  function initMistakeBank(){
-    const prog=$('arthProgWrap');
-    if(!prog || $('arthMBBtn')) return;
-    const row=document.createElement('div');
-    row.className='flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-zinc-800';
-    row.innerHTML=`
-      <span id="arthWeakSub" class="text-[11px] font-semibold text-amber-300"></span>
-      <span id="arthStreakTag" class="text-[11px] font-bold text-orange-400"></span>
-      <button type="button" id="arthMBBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold">📓 My Mistakes</button>`;
-    prog.appendChild(row);
-
-    if(!$('arthMBModal')){
-      const m=document.createElement('div');
-      m.id='arthMBModal';
-      m.className='hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4';
-      m.innerHTML=`
-        <div class="w-full max-w-md max-h-[80vh] overflow-y-auto rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-white text-sm">📓 My Mistake Bank</h3>
-            <button type="button" id="arthMBClose" class="px-2 py-1 rounded bg-zinc-800 text-zinc-200 text-xs">Close</button>
-          </div>
-          <div id="arthMBList" class="space-y-2 text-xs text-zinc-200"></div>
-        </div>`;
-      document.body.appendChild(m);
-      $('arthMBClose').onclick=()=>m.classList.add('hidden');
-      m.onclick=(e)=>{if(e.target===m)m.classList.add('hidden');};
+  // 1. Auto-sync Student Progress to Google Sheet on Day Submit
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'submitDay' && window.S && S.cur && window.act) {
+      const n = Object.keys(getP(S.cur.enrollment).c || {}).length;
+      const b = n >= 25 ? 'Champion' : n >= 20 ? 'Platinum' : n >= 15 ? 'Gold' : n >= 10 ? 'Silver' : n >= 5 ? 'Bronze' : 'Starter';
+      fetch(API, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'progress', enrollment: S.cur.enrollment, name: S.cur.name,
+          day: act.d, subject: act.sub || '', badge: b
+        })
+      }).catch(() => {});
     }
+  });
 
-    $('arthMBBtn').onclick=()=>{
-      const enr=getEnr(), all=JSON.parse(localStorage.getItem(M_KEY)||'{}');
-      const items=Object.entries(all).filter(([k,v])=>enr && k.startsWith(enr+'_D') && v.trim());
-      $('arthMBList').innerHTML=items.length
-        ? items.sort((a,b)=>Number(a[0].split('_D')[1])-Number(b[0].split('_D')[1]))
-            .map(([k,v])=>`<div class="p-2.5 rounded-xl bg-black border border-zinc-800"><div class="text-[10px] font-bold text-amber-300 mb-0.5">Day ${k.split('_D')[1]}</div><div>${v}</div></div>`).join('')
-        : `<div class="text-zinc-400">Abhi koi mistake save nahi hui hai. Har day ke andar apni 1 mistake likho!</div>`;
-      $('arthMBModal').classList.remove('hidden');
+  // 2. Add "Raise Doubt" box inside Day Modal
+  function addDoubtBox() {
+    const dm = document.getElementById('dayModal');
+    if (!dm || document.getElementById('arthDoubtBox')) return;
+    const box = document.createElement('div');
+    box.id = 'arthDoubtBox';
+    box.className = 'mt-4 p-3 rounded-xl bg-zinc-900 border border-zinc-700';
+    box.innerHTML = `
+      <div class="text-xs font-bold text-amber-400 mb-2">❓ Stuck on a question? Ask Subject Teacher</div>
+      <select id="dSub" class="w-full mb-2 p-2 rounded-lg bg-zinc-800 text-white text-xs">
+        <option value="Maths">Maths (Adarsh Sir)</option>
+        <option value="Physics">Physics (Abhishek Sir)</option>
+        <option value="Chemistry">Chemistry (Abhishek Sir)</option>
+        <option value="Biology">Biology (Urvashi Miss)</option>
+        <option value="SST">SST (Sagar Sir)</option>
+        <option value="English">English (Vishal Sir)</option>
+      </select>
+      <input id="dQ" placeholder="Question No. (e.g. Q4)" class="w-full mb-2 p-2 rounded-lg bg-zinc-800 text-white text-xs" />
+      <textarea id="dTxt" rows="2" placeholder="Write your doubt briefly..." class="w-full mb-2 p-2 rounded-lg bg-zinc-800 text-white text-xs"></textarea>
+      <button id="dSendBtn" type="button" class="w-full py-2 rounded-lg bg-amber-500 text-black font-bold text-xs">Send Doubt to Teacher</button>
+      <div id="dMsg" class="text-[11px] text-emerald-400 mt-1 hidden">✅ Sent! Teacher notified.</div>
+    `;
+    (dm.querySelector('.overflow-y-auto') || dm).appendChild(box);
+
+    document.getElementById('dSendBtn').onclick = async () => {
+      const btn = document.getElementById('dSendBtn');
+      const payload = {
+        studentId: (window.S && S.cur) ? `${S.cur.name} (${S.cur.enrollment})` : 'Demo Student',
+        day: (dm.textContent.match(/Day\s*(\d+)/i) || ['', '1'])[1],
+        subject: document.getElementById('dSub').value,
+        question: document.getElementById('dQ').value || 'General',
+        doubt: document.getElementById('dTxt').value.trim()
+      };
+      if (!payload.doubt) return alert('Please write your doubt first.');
+      btn.textContent = 'Sending...'; btn.disabled = true;
+      try {
+        await fetch(API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        document.getElementById('dMsg').classList.remove('hidden');
+        document.getElementById('dTxt').value = ''; document.getElementById('dQ').value = '';
+      } catch (e) { alert('Could not send doubt. Check internet.'); }
+      btn.textContent = 'Send Doubt to Teacher'; btn.disabled = false;
     };
   }
 
-  // 2. Weak Subject Indicator + Streak / Comeback Tag
-  function updInsights(){
-    initMistakeBank();
-        const doneCards = [...document.querySelectorAll('#grid > div, #grid > button')].filter(c => c.textContent.includes('Done') || c.textContent.includes('✓'));
-    const st=$('arthStreakTag');
-    if(st){
-      const n=doneCards.length;
-      st.textContent = n===0 ? '🚀 Day 1 se shuru karo!' : n>=3 ? `🔥 ${n} Days Cleared` : `✅ ${n} Day${n>1?'s':''} Done`;
+  // 3. Auto-load Progress Board + Doubts Queue in Teacher Panel
+  async function loadBoard() {
+    const el = document.getElementById('tBoardBody');
+    if (!el) return;
+    el.innerHTML = '<tr><td colspan="4" class="py-2 text-zinc-400">Loading...</td></tr>';
+    try {
+      const res = await fetch(`${API}?mode=progress`);
+      const json = await res.json();
+      el.innerHTML = (json.progress || []).length
+        ? json.progress.map(p => `<tr class="border-t border-zinc-800"><td class="py-1.5 font-semibold text-white">${p.name}<br><span class="text-[10px] text-zinc-400">${p.enrollment}</span></td><td class="py-1.5 text-emerald-400 font-bold">${p.done}/25</td><td class="py-1.5">D${p.lastDay} (${p.lastDate})</td><td class="py-1.5 text-amber-300">${p.badge}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="py-2 text-zinc-400">No submissions yet.</td></tr>';
+    } catch (e) { el.innerHTML = '<tr><td colspan="4" class="py-2 text-red-400">Failed to load board.</td></tr>'; }
+  }
+
+  async function loadDoubts() {
+    const list = document.getElementById('tDoubtList');
+    if (!list) return;
+    list.textContent = 'Loading...';
+    try {
+      const res = await fetch(`${API}?mode=doubts`);
+      const json = await res.json();
+      list.innerHTML = (json.doubts || []).length
+        ? json.doubts.slice(0, 15).map(d => `<div class="p-2 rounded-lg bg-zinc-800 border border-zinc-700"><div class="font-bold text-white">[${d.subject}] Day ${d.day} • ${d.question}</div><div class="text-zinc-300 mt-0.5">${d.doubt}</div><div class="text-[10px] text-zinc-400 mt-1">Student: ${d.studentId}</div></div>`).join('')
+        : '<div class="text-zinc-400">No doubts yet!</div>';
+    } catch (e) { list.textContent = 'Failed to load doubts.'; }
+  }
+
+  function addTeacherWidgets() {
+    const tp = document.getElementById('tPanel');
+    if (!tp || document.getElementById('arthTDoubts')) return;
+
+    const board = document.createElement('div');
+    board.id = 'arthTBoard';
+    board.className = 'mt-3 p-3 rounded-xl bg-zinc-900 border border-zinc-700';
+    board.innerHTML = `
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-xs font-bold text-emerald-400">📊 Live Student Progress Board</span>
+        <button id="tRefreshBoard" type="button" class="text-[11px] px-2 py-1 rounded bg-zinc-800 text-white">Refresh</button>
+      </div>
+      <div class="overflow-x-auto max-h-48 overflow-y-auto">
+        <table class="w-full text-left text-[11px] text-zinc-300">
+          <thead><tr class="text-zinc-400"><th>Student</th><th>Done</th><th>Last</th><th>Badge</th></tr></thead>
+          <tbody id="tBoardBody"><tr><td colspan="4" class="py-2 text-zinc-400">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    `;
+    tp.appendChild(board);
+
+    const wrap = document.createElement('div');
+    wrap.id = 'arthTDoubts';
+    wrap.className = 'mt-3 p-3 rounded-xl bg-zinc-900 border border-zinc-700';
+    wrap.innerHTML = `
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-xs font-bold text-amber-400">📩 Pending Student Doubts</span>
+        <button id="tRefreshDoubts" type="button" class="text-[11px] px-2 py-1 rounded bg-zinc-800 text-white">Refresh</button>
+      </div>
+      <div id="tDoubtList" class="space-y-2 max-h-48 overflow-y-auto text-xs text-zinc-300">Loading...</div>
+    `;
+    tp.appendChild(wrap);
+
+    document.getElementById('tRefreshBoard').onclick = loadBoard;
+    document.getElementById('tRefreshDoubts').onclick = loadDoubts;
+    loadBoard();
+    loadDoubts();
+  }
+
+  let wasHidden = true;
+  setInterval(() => {
+    addDoubtBox();
+    addTeacherWidgets();
+    const tp = document.getElementById('tPanel');
+    if (tp) {
+      const isHidden = tp.classList.contains('hidden');
+      if (wasHidden && !isHidden) { loadBoard(); loadDoubts(); }
+      wasHidden = isHidden;
     }
-
-    // Weak Subject (least completed cards on grid)
-    const ws=$('arthWeakSub');
-    if(ws){
-      const counts={};
-      document.querySelectorAll('#grid > div, #grid > button').forEach(card=>{
-        const txt=card.textContent||'';
-        SUBS.forEach(s=>{
-          if(txt.includes(s)){
-            if(!counts[s]) counts[s]={done:0,tot:0};
-            counts[s].tot++;
-            if(txt.includes('Done')||txt.includes('✓')) counts[s].done++;
-          }
-        });
-      });
-      const sorted=Object.entries(counts).filter(([,v])=>v.done<v.tot).sort((a,b)=>(a[1].done/a[1].tot)-(b[1].done/b[1].tot));
-      ws.textContent=sorted.length ? `🎯 Focus next: ${sorted[0][0]}` : '🏆 All Subjects Done!';
-    }
-  }
-
-  // 3. Auto-Save MCQ Radio/Checkbox Choices inside Day Modal
-  document.addEventListener('change',(e)=>{
-    if(!e.target.closest('#quizBox')) return;
-    const enr=getEnr();
-    if(!enr || !window.act) return;
-    const key=`${enr}_D${act.d}`;
-    const drafts=JSON.parse(localStorage.getItem(Q_KEY)||'{}');
-    const state={};
-    document.querySelectorAll('#quizBox input').forEach((inp,i)=>{state[i]=inp.checked;});
-    drafts[key]=state;
-    localStorage.setItem(Q_KEY,JSON.stringify(drafts));
-  });
-
-  function restoreMCQ(){
-    const enr=getEnr();
-    if(!enr || !window.act) return;
-    const drafts=JSON.parse(localStorage.getItem(Q_KEY)||'{}');
-    const state=drafts[`${enr}_D${act.d}`];
-    if(!state) return;
-    document.querySelectorAll('#quizBox input').forEach((inp,i)=>{
-      if(state[i]!==undefined) inp.checked=state[i];
-    });
-  }
-
-  // 4. Teacher Mode: 1-Click "Copy Daily Summary" Button
-  function initTeacherCopy(){
-    const tp=$('tPanel');
-    if(!tp || $('arthCopyRepBtn')) return;
-    const btn=document.createElement('button');
-    btn.id='arthCopyRepBtn';
-    btn.type='button';
-    btn.className='w-full py-2 mt-2 mb-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs';
-    btn.textContent='📋 Copy Daily Summary for WhatsApp';
-    btn.onclick=()=>{
-      const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
-      const rows=tp.innerText.split('\n').filter(l=>l.trim().length>3).slice(0,15).join('\n');
-      const txt=`*अर्थ Vidyapeeth — 25-Day Sprint Report*\nDate: ${today}\n\n${rows}`;
-      navigator.clipboard.writeText(txt).then(()=>alert('Report copied! Ab WhatsApp group mein paste kar do.')).catch(()=>prompt('Copy manually:',txt));
-    };
-    const badge=$('tBadge');
-    if(badge && badge.nextSibling) tp.insertBefore(btn,badge.nextSibling);
-    else tp.prepend(btn);
-  }
-
-  // Auto-run smoothly on UI updates
-    setInterval(()=>{updInsights();initTeacherCopy();},1500);
-  document.addEventListener('click',(e)=>{
-    if(e.target.closest('#dayModal')) return;
-    setTimeout(()=>{
-      const dm=$('dayModal');
-      if(dm && !dm.classList.contains('hidden')) restoreMCQ();
-    },180);
-  });
+  }, 1500);
 })();
 </script>
   <script>
