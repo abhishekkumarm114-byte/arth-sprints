@@ -496,15 +496,30 @@ show();
   }, 1500);
 })();
 </script>
-  <script>
+ <script>
 (() => {
-  const DOUBT_API = "https://script.google.com/macros/s/AKfycbxOXS53WcVjjzogsWb5nakoqfzyR9QneEozLis4KtOsFblUB5k0TpJQzKDni9Ue3UXJ2A/exec";
+  const API = "https://script.google.com/macros/s/AKfycbxOXS53WcVjjzogsWb5nakoqfzyR9QneEozLis4KtOsFblUB5k0TpJQzKDni9Ue3UXJ2A/exec";
 
-  // 1. Add "Raise Doubt" box inside Day Modal (for Students)
+  // 1. Auto-sync Student Progress on Day Submit
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'submitDay' && window.S && S.cur && window.act) {
+      const n = Object.keys(getP(S.cur.enrollment).c || {}).length;
+      const b = n >= 25 ? 'Champion' : n >= 20 ? 'Platinum' : n >= 15 ? 'Gold' : n >= 10 ? 'Silver' : n >= 5 ? 'Bronze' : 'Starter';
+      fetch(API, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'progress', enrollment: S.cur.enrollment, name: S.cur.name,
+          day: act.d, subject: act.sub || '', badge: b
+        })
+      }).catch(() => {});
+    }
+  });
+
+  // 2. Add "Raise Doubt" box inside Day Modal
   function addDoubtBox() {
     const dm = document.getElementById('dayModal');
     if (!dm || document.getElementById('arthDoubtBox')) return;
-
     const box = document.createElement('div');
     box.id = 'arthDoubtBox';
     box.className = 'mt-4 p-3 rounded-xl bg-zinc-900 border border-zinc-700';
@@ -528,37 +543,106 @@ show();
     document.getElementById('dSendBtn').onclick = async () => {
       const btn = document.getElementById('dSendBtn');
       const payload = {
-        studentId: localStorage.getItem('arth_student_id') || "Demo Student",
-        day: (dm.textContent.match(/Day\s*(\d+)/i) || ["", "1"])[1],
+        studentId: (window.S && S.cur) ? `${S.cur.name} (${S.cur.enrollment})` : 'Demo Student',
+        day: (dm.textContent.match(/Day\s*(\d+)/i) || ['', '1'])[1],
         subject: document.getElementById('dSub').value,
-        question: document.getElementById('dQ').value || "General",
+        question: document.getElementById('dQ').value || 'General',
         doubt: document.getElementById('dTxt').value.trim()
       };
-      if (!payload.doubt) return alert("Please write your doubt first.");
-      btn.textContent = "Sending...";
-      btn.disabled = true;
+      if (!payload.doubt) return alert('Please write your doubt first.');
+      btn.textContent = 'Sending...'; btn.disabled = true;
       try {
-        await fetch(DOUBT_API, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        await fetch(API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         document.getElementById('dMsg').classList.remove('hidden');
-        document.getElementById('dTxt').value = "";
-        document.getElementById('dQ').value = "";
-      } catch (e) {
-        alert("Could not send doubt. Check internet.");
-      }
-      btn.textContent = "Send Doubt to Teacher";
-      btn.disabled = false;
+        document.getElementById('dTxt').value = ''; document.getElementById('dQ').value = '';
+      } catch (e) { alert('Could not send doubt. Check internet.'); }
+      btn.textContent = 'Send Doubt to Teacher'; btn.disabled = false;
     };
   }
 
-  // 2. Add "Student Doubts Queue" inside Teacher Panel
-  function addTeacherDoubts() {
+  // 3. Auto-load Progress Board + Pending Doubts with "Mark Resolved" button
+  async function loadBoard() {
+    const el = document.getElementById('tBoardBody');
+    if (!el) return;
+    el.innerHTML = '<tr><td colspan="4" class="py-2 text-zinc-400">Loading...</td></tr>';
+    try {
+      const res = await fetch(`${API}?mode=progress`);
+      const json = await res.json();
+      el.innerHTML = (json.progress || []).length
+        ? json.progress.map(p => `<tr class="border-t border-zinc-800"><td class="py-1.5 font-semibold text-white">${p.name}<br><span class="text-[10px] text-zinc-400">${p.enrollment}</span></td><td class="py-1.5 text-emerald-400 font-bold">${p.done}/25</td><td class="py-1.5">D${p.lastDay} (${p.lastDate})</td><td class="py-1.5 text-amber-300">${p.badge}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="py-2 text-zinc-400">No submissions yet.</td></tr>';
+    } catch (e) { el.innerHTML = '<tr><td colspan="4" class="py-2 text-red-400">Failed to load board.</td></tr>'; }
+  }
+
+  async function loadDoubts() {
+    const list = document.getElementById('tDoubtList');
+    if (!list) return;
+    list.textContent = 'Loading...';
+    try {
+      const res = await fetch(`${API}?mode=doubts`);
+      const json = await res.json();
+      const pending = json.doubts || [];
+      if (!pending.length) {
+        list.innerHTML = '<div class="text-emerald-400">🎉 All doubts cleared! Queue is empty.</div>';
+        return;
+      }
+      list.innerHTML = pending.slice(0, 15).map(d => `
+        <div class="p-2.5 rounded-lg bg-zinc-800 border border-zinc-700" data-doubt-card="${d.row}">
+          <div class="flex justify-between items-start gap-2">
+            <div class="font-bold text-white">[${d.subject}] Day ${d.day} • ${d.question}</div>
+            <button type="button" data-resolve-row="${d.row}" class="shrink-0 text-[10px] px-2 py-1 rounded bg-emerald-500 text-black font-bold">✓ Resolved</button>
+          </div>
+          <div class="text-zinc-300 mt-1">${d.doubt}</div>
+          <div class="text-[10px] text-zinc-400 mt-1">Student: ${d.studentId}</div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-resolve-row]').forEach(btn => {
+        btn.onclick = async () => {
+          const row = btn.getAttribute('data-resolve-row');
+          btn.textContent = 'Saving...';
+          btn.disabled = true;
+          try {
+            await fetch(API, {
+              method: 'POST', mode: 'no-cors',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ type: 'resolve', row })
+            });
+            const card = list.querySelector(`[data-doubt-card="${row}"]`);
+            if (card) card.remove();
+            if (!list.querySelector('[data-doubt-card]')) {
+              list.innerHTML = '<div class="text-emerald-400">🎉 All doubts cleared! Queue is empty.</div>';
+            }
+          } catch (e) {
+            btn.textContent = '✓ Resolved';
+            btn.disabled = false;
+            alert('Could not update status.');
+          }
+        };
+      });
+    } catch (e) { list.textContent = 'Failed to load doubts.'; }
+  }
+
+  function addTeacherWidgets() {
     const tp = document.getElementById('tPanel');
     if (!tp || document.getElementById('arthTDoubts')) return;
+
+    const board = document.createElement('div');
+    board.id = 'arthTBoard';
+    board.className = 'mt-3 p-3 rounded-xl bg-zinc-900 border border-zinc-700';
+    board.innerHTML = `
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-xs font-bold text-emerald-400">📊 Live Student Progress Board</span>
+        <button id="tRefreshBoard" type="button" class="text-[11px] px-2 py-1 rounded bg-zinc-800 text-white">Refresh</button>
+      </div>
+      <div class="overflow-x-auto max-h-48 overflow-y-auto">
+        <table class="w-full text-left text-[11px] text-zinc-300">
+          <thead><tr class="text-zinc-400"><th>Student</th><th>Done</th><th>Last</th><th>Badge</th></tr></thead>
+          <tbody id="tBoardBody"><tr><td colspan="4" class="py-2 text-zinc-400">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    `;
+    tp.appendChild(board);
 
     const wrap = document.createElement('div');
     wrap.id = 'arthTDoubts';
@@ -568,34 +652,26 @@ show();
         <span class="text-xs font-bold text-amber-400">📩 Pending Student Doubts</span>
         <button id="tRefreshDoubts" type="button" class="text-[11px] px-2 py-1 rounded bg-zinc-800 text-white">Refresh</button>
       </div>
-      <div id="tDoubtList" class="space-y-2 max-h-48 overflow-y-auto text-xs text-zinc-300">Tap Refresh to load doubts...</div>
+      <div id="tDoubtList" class="space-y-2 max-h-48 overflow-y-auto text-xs text-zinc-300">Loading...</div>
     `;
     tp.appendChild(wrap);
 
-    document.getElementById('tRefreshDoubts').onclick = async () => {
-      const list = document.getElementById('tDoubtList');
-      list.textContent = "Loading...";
-      try {
-        const res = await fetch(`${DOUBT_API}?subject=all`);
-        const json = await res.json();
-        list.innerHTML = json.doubts.length
-          ? json.doubts.slice(0, 15).map(d => `
-              <div class="p-2 rounded-lg bg-zinc-800 border border-zinc-700">
-                <div class="font-bold text-white">[${d.subject}] Day ${d.day} • ${d.question}</div>
-                <div class="text-zinc-300 mt-0.5">${d.doubt}</div>
-                <div class="text-[10px] text-zinc-400 mt-1">Student: ${d.studentId}</div>
-              </div>
-            `).join('')
-          : '<div class="text-zinc-400">No doubts yet!</div>';
-      } catch (e) {
-        list.textContent = "Failed to load doubts.";
-      }
-    };
+    document.getElementById('tRefreshBoard').onclick = loadBoard;
+    document.getElementById('tRefreshDoubts').onclick = loadDoubts;
+    loadBoard();
+    loadDoubts();
   }
 
+  let wasHidden = true;
   setInterval(() => {
     addDoubtBox();
-    addTeacherDoubts();
+    addTeacherWidgets();
+    const tp = document.getElementById('tPanel');
+    if (tp) {
+      const isHidden = tp.classList.contains('hidden');
+      if (wasHidden && !isHidden) { loadBoard(); loadDoubts(); }
+      wasHidden = isHidden;
+    }
   }, 1500);
 })();
 </script>
