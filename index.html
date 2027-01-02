@@ -144,7 +144,32 @@
 <script src="questions.js?v=10"></script>
 <script>
 const SALT='ARTH2027-MITHAPUR',KEY='arth_sprint_v4',TEACHERS={'8252':{name:'Abhishek Sir',sub:'Physics + Chemistry (Admin)'},'2021':{name:'Adarsh Sir',sub:'Mathematics'},'3032':{name:'Sagar Sir',sub:'Social Science'},'4043':{name:'Urvashi Miss',sub:'Biology'},'5054':{name:'Vishal Sir',sub:'English'}};let curT=null;
-const DEF_R=[{name:'Demo Student',enrollment:'AV/10/26',ticket:'pf01'},{name:'Aarav Sharma',enrollment:'AV27-001',ticket:'HT101'}];
+const DEF_R = [
+  { name: "Satyam Singh", enrollment: "AV-08-2025", hallTicket: "AVHT27-01" },
+  { name: "Aditya Raj", enrollment: "AV-18-2024", hallTicket: "AVHT27-02" },
+  { name: "Ayush Raj (New)", enrollment: "AV-23-2026", hallTicket: "AVHT27-03" },
+  { name: "Ahem Kumar", enrollment: "AV-26-2026", hallTicket: "AVHT27-04" },
+  { name: "Anjali Roushan", enrollment: "AV-31-2024", hallTicket: "AVHT27-05" },
+  { name: "Sachi Keshri", enrollment: "AV-40-2025", hallTicket: "AVHT27-06" },
+  { name: "Mohit Raj", enrollment: "AV-41-2025", hallTicket: "AVHT27-07" },
+  { name: "Astha Kumari", enrollment: "AV-45-2025", hallTicket: "AVHT27-08" },
+  { name: "Rajesh Kumar", enrollment: "AV-47-2026", hallTicket: "AVHT27-09" },
+  { name: "Tanvi Kumari", enrollment: "AV-48-2026", hallTicket: "AVHT27-10" },
+  { name: "Roushni Kumari", enrollment: "AV-50-2026", hallTicket: "AVHT27-11" },
+  { name: "Priyanshu Raj", enrollment: "AV-52-2026", hallTicket: "AVHT27-12" },
+  { name: "Sahil Kumar", enrollment: "AV-55-2026", hallTicket: "AVHT27-13" },
+  { name: "Sanidhya Pandey", enrollment: "AV-57-2026", hallTicket: "AVHT27-14" },
+  { name: "Rohit Kumar", enrollment: "AV-59-2026", hallTicket: "AVHT27-15" },
+  { name: "Astha Gupta", enrollment: "AV-60-2026", hallTicket: "AVHT27-16" },
+  { name: "Ayush Raj (Old)", enrollment: "AV-62-2026", hallTicket: "AVHT27-17" },
+  { name: "Riya Kumari", enrollment: "AV-63-2026", hallTicket: "AVHT27-18" },
+  { name: "Ved Prakash", enrollment: "AV-67-2026", hallTicket: "AVHT27-19" },
+  { name: "Aarohi Kumari", enrollment: "AV-72-2026", hallTicket: "AVHT27-20" },
+  { name: "Divya Kumari (New)", enrollment: "AV-73-2026", hallTicket: "AVHT27-21" },
+  { name: "Shreyashi Sinha", enrollment: "AV-75-2026", hallTicket: "AVHT27-22" },
+  { name: "Meehika", enrollment: "PENDING", hallTicket: "AVHT27-23" }
+];
+
 const PLAN=[
 [1,'Mathematics','Real Numbers + Polynomials + Linear Eq.'],[2,'Physics & Chem','Chemical Reactions + Acids, Bases & Salts'],[3,'Biology','Life Processes (Nutrition & Respiration)'],[4,'Social Science','History: Nationalism in Europe & India'],[5,'English','First Flight Prose I + Letter','Bronze'],
 [6,'Mathematics','Quadratic Eq. + Arithmetic Prog.'],[7,'Physics & Chem','Metals & Non-Metals'],[8,'Biology','Life Processes (Transport & Excretion)'],[9,'Social Science','Geo: Resources, Water & Agriculture'],[10,'English','First Flight Prose II + Analytical Para','Silver'],
