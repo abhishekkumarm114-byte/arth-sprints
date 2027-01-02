@@ -624,7 +624,7 @@ show();
     try {
       const res = await fetch(`${API}?mode=doubts`);
       const json = await res.json();
-      const pending = json.doubts || [];
+      const pending = (json.doubts || []).filter(d => (d.status || '').toLowerCase() !== 'resolved');
       if (!pending.length) {
         list.innerHTML = '<div class="text-emerald-400">🎉 All doubts cleared! Queue is empty.</div>';
         return;
