@@ -717,6 +717,19 @@ show();
     }
   }, 1500);
 })();
+   function updateKPIs(stats = []) {
+  const total = typeof DEF_R !== 'undefined' ? DEF_R.length : 23;
+  const active = stats.filter(s => s.activeToday).length;
+  const avg = stats.length ? Math.round(stats.reduce((a, b) => a + (b.score || 0), 0) / stats.length) : 0;
+  const top = [...stats].sort((a, b) => (b.score || 0) - (a.score || 0))[0];
+  const risk = stats.filter(s => (s.daysInactive || 0) >= 3 || (s.score || 0) < 45).length;
+
+  document.getElementById('kpiActive').textContent = `${active} / ${total}`;
+  document.getElementById('kpiAvg').textContent = `${avg} / 100`;
+  document.getElementById('kpiTop').textContent = top ? `${top.name} (${top.score})` : '—';
+  document.getElementById('kpiRisk').textContent = risk;
+}
+
 </script>
 </body>
 </html>
