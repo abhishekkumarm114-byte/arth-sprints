@@ -123,6 +123,26 @@
       <p id="pinErr" class="hidden text-xs text-red-400 mt-2">Wrong PIN</p>
     </div>
     <div id="tPanel" class="hidden space-y-4 text-xs">
+      <!-- Top 4 KPI Cards -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+  <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+    <div class="text-[11px] text-zinc-400 uppercase tracking-wide">Active Today</div>
+    <div id="kpiActive" class="text-xl font-bold text-white mt-0.5">0 / 23</div>
+  </div>
+  <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+    <div class="text-[11px] text-zinc-400 uppercase tracking-wide">Avg Score</div>
+    <div id="kpiAvg" class="text-xl font-bold text-amber-400 mt-0.5">0 / 100</div>
+  </div>
+  <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+    <div class="text-[11px] text-zinc-400 uppercase tracking-wide">Top Scorer (#1)</div>
+    <div id="kpiTop" class="text-sm font-bold text-emerald-400 mt-1 truncate">—</div>
+  </div>
+  <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+    <div class="text-[11px] text-zinc-400 uppercase tracking-wide">At-Risk (3+ Days)</div>
+    <div id="kpiRisk" class="text-xl font-bold text-red-500 mt-0.5">0</div>
+  </div>
+</div>
+
       <div class="p-3 rounded-xl bg-black border border-zinc-800">
         <div class="font-bold mb-2">Generate 24 Student Keys</div>
         <div class="flex gap-2 mb-2"><input id="lkEnr" placeholder="Enrollment No." class="flex-1 px-2.5 py-1.5 rounded bg-zinc-950 border border-zinc-700"><button id="lkBtn" class="px-3 py-1.5 rounded bg-emerald-500 text-black font-bold">Generate</button></div>
