@@ -130,7 +130,7 @@
     <div id="kpiActive" class="text-xl font-bold text-white mt-0.5">0 / 23</div>
   </div>
   <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
-    <div class="text-[11px] text-zinc-400 uppercase tracking-wide">Avg Score</div>
+    <div class="text-[11px] text-zinc-400 uppercase tracking-wide">Today's Avg Score</div>
     <div id="kpiAvg" class="text-xl font-bold text-amber-400 mt-0.5">0 / 100</div>
   </div>
   <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
@@ -719,8 +719,14 @@ show();
 })();
    function updateKPIs(stats = []) {
   const total = typeof DEF_R !== 'undefined' ? DEF_R.length : 23;
-  const active = stats.filter(s => s.activeToday).length;
-  const avg = stats.length ? Math.round(stats.reduce((a, b) => a + (b.score || 0), 0) / stats.length) : 0;
+  const activeStudents = stats.filter(s => s.activeToday);
+  const active = activeStudents.length;
+
+  // Today's Avg Score: sirf aaj active students ka average
+  const avg = active
+    ? Math.round(activeStudents.reduce((a, b) => a + (b.score || 0), 0) / active)
+    : 0;
+
   const top = [...stats].sort((a, b) => (b.score || 0) - (a.score || 0))[0];
   const risk = stats.filter(s => (s.daysInactive || 0) >= 3 || (s.score || 0) < 45).length;
 
